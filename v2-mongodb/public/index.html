@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vehicle Service Centre</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- Sign in / register -->
+  <div id="auth" class="auth hidden">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <h1>Vehicle Service Centre</h1>
+        <p class="muted">Job cards, parts used and invoices</p>
+
+        <div class="tabs">
+          <button type="button" class="tab active" data-auth-tab="login">Sign in</button>
+          <button type="button" class="tab" data-auth-tab="register">Register as customer</button>
+        </div>
+
+        <form id="loginForm" class="stack">
+          <label>Email
+            <input name="email" type="email" required autocomplete="username" value="manager@workshop.local">
+          </label>
+          <label>Password
+            <input name="password" type="password" required autocomplete="current-password" value="Manager@123">
+          </label>
+          <button class="btn primary" type="submit">Sign in</button>
+        </form>
+
+        <form id="registerForm" class="stack hidden">
+          <label>Name <input name="name" required minlength="2" maxlength="60"></label>
+          <label>Email <input name="email" type="email" required></label>
+          <label>Mobile number <input name="phone" required pattern="[6-9][0-9]{9}" placeholder="9876543210"></label>
+          <label>Address <input name="address" maxlength="200"></label>
+          <label>Password <input name="password" type="password" required minlength="8" maxlength="72"></label>
+          <button class="btn primary" type="submit">Create account</button>
+        </form>
+
+        <div class="demo-block">
+          <h3>Demo accounts</h3>
+          <p class="muted">Click a role to fill the form, then sign in.</p>
+          <button type="button" class="demo-row" data-demo="manager@workshop.local|Manager@123">
+            <span class="role-pill manager">Manager</span>
+            <span class="demo-mail">manager@workshop.local</span>
+            <span class="muted">admin: sees and changes everything</span>
+          </button>
+          <button type="button" class="demo-row" data-demo="ravi@workshop.local|Ravi@1234">
+            <span class="role-pill mechanic">Mechanic</span>
+            <span class="demo-mail">ravi@workshop.local</span>
+            <span class="muted">staff: only assigned job cards and parts</span>
+          </button>
+          <button type="button" class="demo-row" data-demo="vikram@example.com|Vikram@123">
+            <span class="role-pill customer">Customer</span>
+            <span class="demo-mail">vikram@example.com</span>
+            <span class="muted">guest: only own vehicles, job cards, invoices</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="explain-card">
+        <h2>How sign-in works</h2>
+        <ol class="steps">
+          <li><b>You send email and password.</b> The page calls <code>POST /api/auth/login</code>.</li>
+          <li><b>The server checks the password.</b> It compares your password with a stored hash. A wrong password gives <b>401</b>.</li>
+          <li><b>The server makes a token.</b> The token is signed with a secret key and holds your id, your role and an expiry time.</li>
+          <li><b>Every request carries the token.</b> The page adds <code>Authorization: Bearer &lt;token&gt;</code> to each call.</li>
+          <li><b>The server checks the role.</b> A wrong role stops the request with <b>403</b>.</li>
+        </ol>
+        <div class="hint">
+          <b>401</b> = we do not know who you are. <b>403</b> = we know you, but your role cannot do this.
+        </div>
+        <p class="muted small">After sign-in, open <b>Access &amp; roles</b> in the menu. It shows your token, your rights, a live 401/403 test and a log of every call the page made.</p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Signed in -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="brand">Vehicle Service Centre</div>
+      <nav id="nav"></nav>
+      <div class="who">
+        <span id="who"></span>
+        <button type="button" class="btn ghost" data-action="logout">Sign out</button>
+      </div>
+    </header>
+    <main id="content"></main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
