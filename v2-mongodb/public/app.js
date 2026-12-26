@@ -10,7 +10,10 @@ const options = (pairs, current) =>
 
 let token = localStorage.getItem('lg7.token');
 let user = JSON.parse(localStorage.getItem('lg7.user') || 'null');
-const state = { view: 'jobcards', jobCardId: null, jcFilters: {}, lastImport: null, log: [], probe: null };
+const state = {
+  view: 'jobcards', step: Number(localStorage.getItem('lg7.step') || 0), tipsOpen: localStorage.getItem('lg7.tips') !== 'off',
+  jobCardId: null, jcFilters: {}, lastImport: null, log: [], probe: null,
+};
 
 const ROLE_LABEL = { manager: 'Manager (admin)', mechanic: 'Mechanic (staff)', customer: 'Customer' };
 
@@ -32,11 +35,106 @@ const RIGHTS = [
   ['Add a staff member (manager or mechanic)', 'POST /api/auth/staff', 1, 0, 0],
 ];
 
+/* The demo flow. Each step says which page to open and what happens there. */
+const FLOW = [
+  {
+    id: 'signin',
+    label: 'Sign in',
+    view: 'jobcards',
+    points: [
+      'You type an email and a password. The page sends them with <code>POST /api/auth/login</code>.',
+      'The server reads the user row and compares the password with the stored bcrypt hash. A wrong password returns <b>401</b>.',
+      'The server signs a token (JWT) with your id, your role and an expiry time. The page keeps the token in <code>localStorage</code>.',
+      'Every later call carries <code>Authorization: Bearer &lt;token&gt;</code>. The server trusts the token, not the browser.',
+    ],
+  },
+  {
+    label: 'Add the customer',
+    view: 'customers',
+    points: [
+      'The form sends <code>POST /api/customers</code> with the name and a 10 digit mobile number.',
+      'Middleware <code>auth</code> checks the token first. No token gives <b>401</b>.',
+      'Middleware <code>authorize(\'manager\')</code> checks the role. A mechanic or a customer gets <b>403</b>.',
+      'The validator checks the fields. A bad field gives <b>400</b> with the field name.',
+      'The server writes one row in the <code>customers</code> table and answers <b>201</b>.',
+    ],
+  },
+  {
+    label: 'Add the vehicle',
+    view: 'vehicles',
+    points: [
+      'The form sends <code>POST /api/vehicles</code> with the owner, the registration, make, model, year and fuel type.',
+      'The registration number must be new. A used number gives <b>409</b>.',
+      'The row goes in the <code>vehicles</code> table with <code>customer_id</code>. One customer can have many vehicles.',
+      'A customer sees only their own vehicles, because the server filters the list by the id in the token.',
+    ],
+  },
+  {
+    label: 'Open a job card',
+    view: 'jobcards',
+    points: [
+      'The manager picks a vehicle, writes the complaint and the odometer. The page sends <code>POST /api/job-cards</code>.',
+      'The server makes a card number (JC-0001), sets the status to <b>open</b> and saves who opened it.',
+      'The list call <code>GET /api/job-cards</code> is filtered by role: manager sees all, mechanic only assigned cards, customer only own cards.',
+      'The filters (registration, status, mechanic, sort) go in the query string, for example <code>?status=open&amp;sortBy=amount</code>.',
+    ],
+  },
+  {
+    label: 'Assign the mechanic',
+    view: 'jobcard',
+    points: [
+      'Open a card, then choose a mechanic. The page sends <code>PATCH /api/job-cards/:id/assign</code>. Manager only.',
+      'The row gets <code>mechanic_id</code> and the status becomes <b>assigned</b>.',
+      'The card now appears in that mechanic\'s list. The other mechanics do not see it.',
+      'The mechanic can start the work. The mechanic cannot assign, close or delete a card.',
+    ],
+  },
+  {
+    label: 'Do the work: tasks and parts',
+    view: 'jobcard',
+    points: [
+      '<b>Start work</b> sends <code>PATCH /api/job-cards/:id/status</code> with <code>in_progress</code>.',
+      '<b>Add task</b> sends <code>POST /api/job-cards/:id/tasks</code>. <b>Done</b> sends <code>PUT /api/job-cards/:id/tasks/:taskId</code>.',
+      '<b>Add part</b> sends <code>POST /api/job-cards/:id/parts</code>. The server reads the price from the <code>parts</code> table and lowers <code>stock_qty</code>.',
+      'The bill amount is the sum of the labour charges plus the sum of the part line totals. It changes after each add or remove.',
+      'A customer has no right to add tasks or parts, so the server answers <b>403</b>.',
+    ],
+  },
+  {
+    label: 'Close the card and make the invoice',
+    view: 'jobcard',
+    points: [
+      'The card must be <b>completed</b> first. Then the manager presses <b>Close job card &amp; make invoice</b>: <code>PATCH /api/job-cards/:id/close</code>.',
+      'The server adds up the labour and the parts, makes the invoice number (IN-0001) and writes a <code>.txt</code> file in <code>storage/invoices</code>.',
+      'The card goes to <b>invoice_generated</b>. It is now frozen: no new task and no new part.',
+      'The invoice keeps its own copy of the totals. A later change to a part price does not change a finished invoice.',
+    ],
+  },
+  {
+    label: 'Invoice: download and mark paid',
+    view: 'invoices',
+    points: [
+      '<code>GET /api/invoices</code> lists the invoices: manager sees all, customer only their own.',
+      '<b>Download</b> calls <code>GET /api/invoices/:id/download</code>. The server sends the text file it wrote at close time.',
+      '<b>Mark paid</b> sends <code>PUT /api/invoices/:id</code> with <code>paymentStatus: paid</code>. A paid invoice cannot be deleted.',
+      'Every call on this page is in the request log on <b>Access &amp; roles</b>, with the reply code.',
+    ],
+  },
+];
+
 function logRequest(method, path, status, note) {
   state.log.unshift({ at: new Date(), method, path, status, role: user ? user.role : 'guest', note: note || '' });
   state.log = state.log.slice(0, 30);
   const box = document.querySelector('[data-log-box]');
   if (box) box.innerHTML = logTable();
+  const last = document.querySelector('[data-last-action]');
+  if (last) last.innerHTML = lastActionHtml();
+}
+
+function lastActionHtml() {
+  const l = state.log[0];
+  if (!l) return '<b>Nothing sent yet.</b> The calls appear here as you go.';
+  return `<b>Last call:</b> <code>${esc(l.method)} ${esc(l.path)}</code> → <span class="status ${statusClass(l.status)}">${esc(statusText(l.status))}</span>${l.note ? ` <span class="muted">${esc(l.note)}</span>` : ''}`;
 }
 
 const statusText = (s) => (s === 401 ? '401 not signed in' : s === 403 ? '403 role not allowed' : s >= 400 ? `${s} error` : s === 0 ? 'failed' : `${s} ok`);
@@ -67,7 +165,7 @@ const $ = (sel) => document.querySelector(sel);
 const content = $('#content');
 
 /* ---------- API ---------- */
-async function api(path, { method = 'GET', body, file } = {}) {
+async function api(path, { method = 'GET', body, file, note } = {}) {
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   let payload;
@@ -80,7 +178,7 @@ async function api(path, { method = 'GET', body, file } = {}) {
     payload = JSON.stringify(body);
   }
   const res = await fetch(API + path, { method, headers, body: payload });
-  logRequest(method, path.split('?')[0], res.status);
+  logRequest(method, path.split('?')[0], res.status, note);
   if (res.status === 401 && path !== '/auth/login') {
     signOut('Your session ended. Please sign in again.');
     throw new Error('Please sign in again');
@@ -121,6 +219,8 @@ function signOut(message) {
   user = null;
   state.log = [];
   state.probe = null;
+  state.step = 0;
+  $('#guide').innerHTML = '';
   $('#app').classList.add('hidden');
   $('#auth').classList.remove('hidden');
   $('#loginForm').reset();
@@ -149,8 +249,56 @@ function showApp() {
 
 function setView(view) {
   state.view = view;
+  // Keep the step when it belongs to this page. Else jump to the page's first step.
+  const cur = FLOW[state.step].view;
+  const sameStep = view === 'jobcard' ? cur === 'jobcard' : cur === view;
+  if (!sameStep) {
+    const idx = FLOW.findIndex((f) => f.view === view && f.id !== 'signin');
+    if (idx >= 0) state.step = idx;
+  }
+  localStorage.setItem('lg7.step', String(state.step));
+  // Keep the page in the address bar, so a refresh stays on the same page
+  const hash = view === 'jobcard' ? `#jobcard/${state.jobCardId}` : `#${view}`;
+  if (location.hash !== hash) history.replaceState(null, '', hash);
   renderNav();
   render();
+}
+
+/* ---------- demo guide bar ---------- */
+function goToStep(i) {
+  state.step = Math.max(0, Math.min(FLOW.length - 1, i));
+  localStorage.setItem('lg7.step', String(state.step));
+  const s = FLOW[state.step];
+  // A job card step needs an open card. Without one, show the list.
+  state.view = s.view === 'jobcard' && !state.jobCardId ? 'jobcards' : s.view;
+  renderNav();
+  render();
+}
+
+function renderGuide() {
+  const box = $('#guide');
+  if (!box) return;
+  if (!user) { box.innerHTML = ''; return; }
+  const step = FLOW[state.step];
+  const at = state.step;
+  const dots = FLOW.map((f, i) => `<button type="button" class="dot${i === at ? ' active' : i < at ? ' done' : ''}" data-action="goto-step" data-step="${i}" title="${esc(f.label)}">${i + 1}</button>`).join('');
+  box.innerHTML = `<div class="guide">
+    <div class="guide-card">
+      <div class="guide-row">
+        <span class="muted small">Demo step ${at + 1} of ${FLOW.length}</span>
+        <div class="dots">${dots}</div>
+        <b class="guide-title">${esc(step.label)}</b>
+        <span class="guide-spacer"></span>
+        <button type="button" class="btn small" data-action="goto-step" data-step="${at - 1}" ${at === 0 ? 'disabled' : ''}>← Prev</button>
+        <button type="button" class="btn small primary" data-action="goto-step" data-step="${at + 1}" ${at === FLOW.length - 1 ? 'disabled' : ''}>Next →</button>
+        <button type="button" class="btn small ghost" data-action="toggle-tips">${state.tipsOpen ? 'Hide what happens' : 'Show what happens'}</button>
+      </div>
+      ${state.tipsOpen ? `<div class="guide-body">
+        <ol class="steps">${step.points.map((p) => `<li>${p}</li>`).join('')}</ol>
+        <div class="last-action" data-last-action>${lastActionHtml()}</div>
+      </div>` : ''}
+    </div>
+  </div>`;
 }
 
 async function render() {
@@ -164,8 +312,10 @@ async function render() {
     staff: viewStaff,
     access: viewAccess,
   };
+  renderGuide();
   await run(views[state.view] || viewJobCards);
 }
+
 
 /* ---------- job cards ---------- */
 function jobCardQuery(filters) {
@@ -660,7 +810,7 @@ async function handleForm(kind, form) {
     case 'create-jc': {
       const body = { vehicleId: Number(value(form, 'vehicleId')), complaint: value(form, 'complaint'), odometerKm: Number(value(form, 'odometerKm')) };
       if (value(form, 'mechanicId')) body.mechanicId = Number(value(form, 'mechanicId'));
-      const jc = await api('/job-cards', { method: 'POST', body });
+      const jc = await api('/job-cards', { method: 'POST', body, note: 'Token checked, role checked, vehicle found, card number made, status open.' });
       toast(`Job card ${jc.jobCardNumber} created`);
       state.jobCardId = jc.id;
       setView('jobcard');
@@ -670,7 +820,7 @@ async function handleForm(kind, form) {
       const id = form.dataset.id;
       const raw = value(form, 'mechanicId');
       if (!raw) throw new Error('Choose a mechanic to assign');
-      await api(`/job-cards/${id}/assign`, { method: 'PATCH', body: { mechanicId: Number(raw) } });
+      await api(`/job-cards/${id}/assign`, { method: 'PATCH', body: { mechanicId: Number(raw) }, note: 'Mechanic saved on the card, status is now assigned.' });
       toast('Mechanic assigned');
       await render();
       return;
@@ -679,6 +829,7 @@ async function handleForm(kind, form) {
       await api(`/job-cards/${form.dataset.id}/tasks`, {
         method: 'POST',
         body: { description: value(form, 'description'), labourCharge: Number(value(form, 'labourCharge')) },
+        note: 'Task row added. The bill amount went up by the labour charge.',
       });
       toast('Task added');
       await render();
@@ -688,6 +839,7 @@ async function handleForm(kind, form) {
       await api(`/job-cards/${form.dataset.id}/parts`, {
         method: 'POST',
         body: { partId: Number(value(form, 'partId')), quantity: Number(value(form, 'quantity')) },
+        note: 'Price read from the parts table, line added, stock lowered.',
       });
       toast('Part added to the job card');
       await render();
@@ -697,7 +849,7 @@ async function handleForm(kind, form) {
       const body = { name: value(form, 'name'), phone: value(form, 'phone') };
       if (value(form, 'email')) body.email = value(form, 'email');
       if (value(form, 'address')) body.address = value(form, 'address');
-      await api('/customers', { method: 'POST', body });
+      await api('/customers', { method: 'POST', body, note: 'Manager role passed the check, fields were valid, one customer row saved.' });
       toast('Customer added');
       await render();
       return;
@@ -708,7 +860,7 @@ async function handleForm(kind, form) {
         year: Number(value(form, 'year')), fuelType: value(form, 'fuelType'),
       };
       if (value(form, 'customerId')) body.customerId = Number(value(form, 'customerId'));
-      await api('/vehicles', { method: 'POST', body });
+      await api('/vehicles', { method: 'POST', body, note: 'Registration was free, vehicle row saved under the customer.' });
       toast('Vehicle added');
       await render();
       return;
@@ -717,6 +869,7 @@ async function handleForm(kind, form) {
       await api('/parts', {
         method: 'POST',
         body: { partCode: value(form, 'partCode'), name: value(form, 'name'), unitPrice: Number(value(form, 'unitPrice')), stockQty: Number(value(form, 'stockQty')) },
+        note: 'Part row saved. This price is used when a part goes on a job card.',
       });
       toast('Part added');
       await render();
@@ -726,6 +879,7 @@ async function handleForm(kind, form) {
       await api('/auth/staff', {
         method: 'POST',
         body: { name: value(form, 'name'), email: value(form, 'email'), password: value(form, 'password'), role: value(form, 'role') },
+        note: 'Password hashed with bcrypt, staff user row saved with the role.',
       });
       toast('Staff member added');
       await render();
@@ -767,6 +921,12 @@ document.addEventListener('click', (event) => {
   if (!el) return;
   const a = el.dataset.action;
 
+  if (a === 'goto-step') return goToStep(Number(el.dataset.step));
+  if (a === 'toggle-tips') {
+    state.tipsOpen = !state.tipsOpen;
+    localStorage.setItem('lg7.tips', state.tipsOpen ? 'on' : 'off');
+    return renderGuide();
+  }
   if (a === 'view') return setView(el.dataset.view);
   if (a === 'logout') return signOut();
   if (a === 'open-jc') {
@@ -777,7 +937,7 @@ document.addEventListener('click', (event) => {
     const status = el.dataset.status;
     if (status === 'cancelled' && !confirm('Cancel this job card? Parts used go back to stock.')) return;
     return run(async () => {
-      await api(`/job-cards/${el.dataset.id}/status`, { method: 'PATCH', body: { status } });
+      await api(`/job-cards/${el.dataset.id}/status`, { method: 'PATCH', body: { status }, note: `Status changed to ${status.replace('_', ' ')}.` });
       toast(`Status is now ${status.replace('_', ' ')}`);
       await render();
     });
@@ -785,28 +945,28 @@ document.addEventListener('click', (event) => {
   if (a === 'jc-delete') {
     if (!confirm('Delete this job card?')) return;
     return run(async () => {
-      await api(`/job-cards/${el.dataset.id}`, { method: 'DELETE' });
+      await api(`/job-cards/${el.dataset.id}`, { method: 'DELETE', note: 'Card removed. Only a manager can delete one.' });
       toast('Job card deleted');
       setView('jobcards');
     });
   }
   if (a === 'jc-close') {
     return run(async () => {
-      const jc = await api(`/job-cards/${el.dataset.id}/close`, { method: 'PATCH' });
+      const jc = await api(`/job-cards/${el.dataset.id}/close`, { method: 'PATCH', note: 'Labour and parts added up, invoice number made, text file written, card frozen.' });
       toast(`Job card closed. Invoice ${jc.invoice.invoiceNumber} saved as a text file.`);
       await render();
     });
   }
   if (a === 'task-done') {
     return run(async () => {
-      await api(`/job-cards/${el.dataset.jc}/tasks/${el.dataset.task}`, { method: 'PUT', body: { status: 'done' } });
+      await api(`/job-cards/${el.dataset.jc}/tasks/${el.dataset.task}`, { method: 'PUT', body: { status: 'done' }, note: 'Task marked done.' });
       toast('Task marked done');
       await render();
     });
   }
   if (a === 'remove-partline') {
     return run(async () => {
-      await api(`/job-cards/${el.dataset.jc}/parts/${el.dataset.part}`, { method: 'DELETE' });
+      await api(`/job-cards/${el.dataset.jc}/parts/${el.dataset.part}`, { method: 'DELETE', note: 'Line removed and the stock went back up.' });
       toast('Part removed and returned to stock');
       await render();
     });
@@ -825,7 +985,7 @@ document.addEventListener('click', (event) => {
   if (a === 'invoice-paid') {
     return run(async () => {
       const next = el.dataset.status === 'paid' ? 'unpaid' : 'paid';
-      await api(`/invoices/${el.dataset.id}`, { method: 'PUT', body: { paymentStatus: next } });
+      await api(`/invoices/${el.dataset.id}`, { method: 'PUT', body: { paymentStatus: next }, note: `Payment status saved as ${next}.` });
       toast(`Invoice marked ${next}`);
       await render();
     });
@@ -833,7 +993,7 @@ document.addEventListener('click', (event) => {
   if (a === 'invoice-delete') {
     if (!confirm('Delete this invoice? The job card returns to completed.')) return;
     return run(async () => {
-      await api(`/invoices/${el.dataset.id}`, { method: 'DELETE' });
+      await api(`/invoices/${el.dataset.id}`, { method: 'DELETE', note: 'Invoice removed. The card went back to completed.' });
       toast('Invoice deleted');
       await render();
     });
@@ -841,7 +1001,7 @@ document.addEventListener('click', (event) => {
   if (a === 'delete-customer') {
     if (!confirm('Delete this customer?')) return;
     return run(async () => {
-      await api(`/customers/${el.dataset.id}`, { method: 'DELETE' });
+      await api(`/customers/${el.dataset.id}`, { method: 'DELETE', note: 'Customer deleted. A customer with vehicles or cards cannot be deleted.' });
       toast('Customer deleted');
       await render();
     });
@@ -849,7 +1009,7 @@ document.addEventListener('click', (event) => {
   if (a === 'delete-vehicle') {
     if (!confirm('Delete this vehicle?')) return;
     return run(async () => {
-      await api(`/vehicles/${el.dataset.id}`, { method: 'DELETE' });
+      await api(`/vehicles/${el.dataset.id}`, { method: 'DELETE', note: 'Vehicle deleted.' });
       toast('Vehicle deleted');
       await render();
     });
@@ -857,7 +1017,7 @@ document.addEventListener('click', (event) => {
   if (a === 'delete-part') {
     if (!confirm('Delete this part?')) return;
     return run(async () => {
-      await api(`/parts/${el.dataset.id}`, { method: 'DELETE' });
+      await api(`/parts/${el.dataset.id}`, { method: 'DELETE', note: 'Part deleted.' });
       toast('Part deleted');
       await render();
     });
@@ -869,7 +1029,7 @@ document.addEventListener('change', (event) => {
   if (!input || !input.files.length) return;
   const file = input.files[0];
   run(async () => {
-    state.lastImport = await api('/parts/import', { method: 'POST', file });
+    state.lastImport = await api('/parts/import', { method: 'POST', file, note: 'CSV read line by line: new codes added, old codes updated, bad lines rejected.' });
     toast('Price list imported');
     await render();
   });
@@ -899,11 +1059,12 @@ $('#loginForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.target;
   run(async () => {
-    const data = await api('/auth/login', { method: 'POST', body: { email: form.email.value.trim(), password: form.password.value } });
+    const data = await api('/auth/login', { method: 'POST', body: { email: form.email.value.trim(), password: form.password.value }, note: 'Password checked with the hash, token signed with your id and role.' });
     token = data.token;
     user = data.user;
     localStorage.setItem('lg7.token', token);
     localStorage.setItem('lg7.user', JSON.stringify(user));
+    state.step = 0;
     showApp();
     toast(`Welcome, ${user.name}`);
   });
@@ -915,7 +1076,7 @@ $('#registerForm').addEventListener('submit', (event) => {
   run(async () => {
     const body = { name: value(form, 'name'), email: value(form, 'email'), password: form.password.value, phone: value(form, 'phone') };
     if (value(form, 'address')) body.address = value(form, 'address');
-    await api('/auth/register', { method: 'POST', body });
+    await api('/auth/register', { method: 'POST', body, note: 'Password hashed, customer user and customer row saved together.' });
     toast('Account created. Now sign in.');
     form.reset();
     document.querySelector('[data-auth-tab="login"]').click();
@@ -930,7 +1091,12 @@ if (token && user) {
     const me = await api('/auth/me');
     user = { ...user, ...me };
     localStorage.setItem('lg7.user', JSON.stringify(user));
+    // Read the link before showApp writes the address bar
+    const hash = location.hash.replace('#', '');
     showApp();
+    // A link like #customers or #jobcard/3 opens that page
+    if (hash.startsWith('jobcard/')) { state.jobCardId = Number(hash.split('/')[1]); setView('jobcard'); }
+    else if (hash && NAV[user.role].some(([v]) => v === hash)) setView(hash);
   });
 } else {
   $('#auth').classList.remove('hidden');

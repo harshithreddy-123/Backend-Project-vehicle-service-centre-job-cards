@@ -28,7 +28,17 @@ The UI is plain HTML, CSS and JavaScript in `public/`. It needs no build step an
 with the token from sign-in.
 
 The sign-in screen lists three demo accounts (manager, mechanic, customer) and a short list of the sign-in steps.
-After sign-in, the **Access & roles** page shows how authentication and authorization work:
+
+After sign-in, the bar at the top of the page shows the 8 demo steps of one job card:
+sign in, customer, vehicle, job card, assign, tasks and parts, close and invoice, download and paid.
+- Press **Next** and **Prev** to move one step. The page for that step opens.
+- Each step lists what happens: the exact API call, the checks, and the reply code.
+- **Last call** shows the request the page just made and what the server did.
+- **Hide what happens** closes the list. Use it when you want a clean screen.
+
+A link like `#customers`, `#invoices` or `#jobcard/3` opens that page directly, so you can keep a link ready.
+
+After that, the **Access & roles** page shows how authentication and authorization work:
 - who you are, and the fields inside your token,
 - the rights of each role, with your own column marked,
 - four test buttons that send real calls and show 200, 401 or 403,
