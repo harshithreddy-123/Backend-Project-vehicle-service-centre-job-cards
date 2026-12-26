@@ -1,0 +1,25 @@
+# Local team notes - do not commit
+TEAM-GUIDE.md
+
+# Secrets - only the .env.example templates are committed
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Local data, logs and generated files
+data/
+logs/
+storage/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS and editor files
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
