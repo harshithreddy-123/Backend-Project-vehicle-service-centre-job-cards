@@ -19,6 +19,11 @@ async function findVehicleFor(user, id) {
 
 async function list(req, res) {
   const filter = req.user.role === 'customer' ? { customer: await ownCustomerId(req.user.id) } : {};
+  const { customer_id: customerId } = req.query;
+  if (req.user.role !== 'customer' && customerId) {
+    if (!/^[a-f\d]{24}$/i.test(customerId)) throw new ApiError(400, 'customer_id must be a valid id');
+    filter.customer = customerId;
+  }
   const vehicles = await Vehicle.find(filter).populate('customer').sort({ regNumber: 1 });
   ok(res, vehicles.map(toVehicle));
 }

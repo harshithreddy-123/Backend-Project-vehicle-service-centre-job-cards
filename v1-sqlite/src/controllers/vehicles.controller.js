@@ -19,8 +19,14 @@ async function findVehicleFor(user, id) {
 }
 
 async function list(req, res) {
-  const rows = req.user.role === 'customer'
-    ? await getDb().all(`${SELECT} WHERE c.user_id = ? ORDER BY v.reg_number`, req.user.id)
+  if (req.user.role === 'customer') {
+    const rows = await getDb().all(`${SELECT} WHERE c.user_id = ? ORDER BY v.reg_number`, req.user.id);
+    return ok(res, rows.map(shape));
+  }
+  const { customer_id: customerId } = req.query;
+  if (customerId && !/^\d+$/.test(customerId)) throw new ApiError(400, 'customer_id must be a positive number');
+  const rows = customerId
+    ? await getDb().all(`${SELECT} WHERE v.customer_id = ? ORDER BY v.reg_number`, Number(customerId))
     : await getDb().all(`${SELECT} ORDER BY v.reg_number`);
   ok(res, rows.map(shape));
 }
