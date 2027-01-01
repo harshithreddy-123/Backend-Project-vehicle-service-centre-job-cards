@@ -196,9 +196,6 @@ async function assign(req, res) {
     if (!['open', 'assigned', 'in_progress'].includes(jobCard.status)) {
       throw new ApiError(409, `A mechanic cannot be assigned to a ${jobCard.status} job card`);
     }
-    if (jobCard.mechanic_id === mechanicId) {
-      throw new ApiError(409, 'This mechanic is already assigned to the job card');
-    }
     await assertMechanic(db, mechanicId);
     await db.run(
       `UPDATE job_cards SET mechanic_id = ?,
