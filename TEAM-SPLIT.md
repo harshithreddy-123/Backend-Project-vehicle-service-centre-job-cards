@@ -18,7 +18,7 @@ Then they open a pull request. This way every member has a real commit on the pr
 | 2 | Gandla Bala Abhishikth | Sign-in, staff and customer records, and the seed script | `/auth/register`, `/auth/login`, `/auth/me`, `/auth/staff`, `/customers` |
 | 3 | Gorrela Vijayendra | Vehicles and the work tasks on a job card | `/vehicles`, `/job-cards/:id/tasks` |
 | 4 | Gummadidala Hemanth Venkata Sai | Parts, part lines on a job card, and the CSV price import | `/parts`, `POST /parts/import`, `/job-cards/:id/parts` |
-| 5 | Gunda Pardhiv Ganesh Chandra | Invoices, the invoice file writer and the download endpoint | `POST /job-cards/:id/invoice`, `GET /invoices`, `GET /invoices/:id`, `GET /invoices/:id/download` |
+| 5 | Gunda Pardhiv Ganesh Chandra | Invoices, the invoice file writer and the download endpoint | `POST /invoices`, `GET /invoices`, `GET /invoices/:id`, `GET /invoices/:id/download` |
 
 The project has two phases with the same code shape: `v1-sqlite/` and `v2-mongodb/`.
 Each part has the same files in both phases, except the model files.
@@ -87,7 +87,7 @@ each member owns these files and no others.
 3. Make your own branch: `git checkout -b part-<n>-<name>`
 4. `cd v1-sqlite`, then `npm install` and `copy .env.example .env` (on Git Bash: `cp .env.example .env`)
 5. `npm start`, then open http://localhost:3000 and try your endpoints.
-   The demo users are in `README.md`.
+   The demo users are on the sign-in page of the web UI at http://localhost:3000.
 6. Read your files. Then make one small change in your own files. For example:
    - Part 1: add a check that a job card has a vehicle before you close it.
    - Part 2: add a rule that a phone number must have 10 digits.

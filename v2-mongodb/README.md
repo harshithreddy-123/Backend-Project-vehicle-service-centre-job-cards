@@ -57,7 +57,7 @@ After that, the **Access & roles** page shows how authentication and authorizati
 
 ## Testing
 Import `postman/vehicle-service.postman_collection.json` into Postman and run the **whole collection in order**
-(requests pass tokens and ids to each other). It has 149 requests covering success and failure cases.
+(requests pass tokens and ids to each other). It has 152 requests covering success and failure cases.
 The collection's `managerEmail` and `managerPassword` must match `.env`.
 From a terminal, with the server running: `npx newman run postman/vehicle-service.postman_collection.json`
 

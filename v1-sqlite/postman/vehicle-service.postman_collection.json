@@ -1938,7 +1938,7 @@
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('success shape', () => pm.expect(pm.response.json().success).to.eql(true));",
                   "pm.collectionVariables.set('csvPartId', pm.response.json().data[0].id);",
-                  "pm.test('stock was added', () => { const b = pm.response.json(); pm.expect(b.data[0].stockQty).to.eql(50); });"
+                  "pm.test('stock was replaced', () => { const b = pm.response.json(); pm.expect(b.data[0].stockQty).to.eql(25); });"
                 ]
               }
             }
@@ -2664,7 +2664,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{mechanicToken}}"
+                "value": "Bearer {{managerToken}}"
               },
               {
                 "key": "Content-Type",
@@ -2783,7 +2783,7 @@
             "url": "{{baseUrl}}/api/job-cards/{{jobCardId}}/status",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"open\"\n}"
+              "raw": "{\n  \"status\": \"in_progress\"\n}"
             }
           }
         },
