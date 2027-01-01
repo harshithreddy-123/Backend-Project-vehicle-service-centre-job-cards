@@ -3,7 +3,9 @@ const { Joi, text, email, phone } = require('./common');
 const account = {
   name: text(60).min(2).required(),
   email: email.required(),
-  password: Joi.string().min(8).max(72).required(), // bcrypt ignores anything past 72 bytes
+  password: Joi.string().min(8).max(72).pattern(/^(?=.*[A-Za-z])(?=.*\d)/)
+    .messages({ 'string.pattern.base': '{{#label}} must have at least one letter and one number' })
+    .required(), // bcrypt ignores anything past 72 bytes
 };
 
 module.exports = {

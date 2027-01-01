@@ -11,6 +11,8 @@ const signToken = (user) => jwt.sign({ id: user.id, role: user.role }, env.jwtSe
 
 async function register(req, res) {
   const { name, email, password, phone, address = null } = req.valid.body;
+  const existing = await getDb().get('SELECT id FROM users WHERE email = ?', email);
+  if (existing) throw new ApiError(409, 'Email already exists');
   const hash = await bcrypt.hash(password, SALT_ROUNDS);
 
   const user = await transaction(async (db) => {

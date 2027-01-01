@@ -13,6 +13,7 @@ const toUser = (u) => ({ id: String(u._id), name: u.name, email: u.email, role: 
 
 async function register(req, res) {
   const { name, email, password, phone, address = null } = req.valid.body;
+  if (await User.exists({ email })) throw new ApiError(409, 'Email already exists');
   if (await Customer.exists({ phone })) throw new ApiError(409, 'A record with this phone already exists');
 
   const user = await User.create({
