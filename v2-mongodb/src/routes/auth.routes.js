@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/auth.routes.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : URL rules for /api/auth: /register and /login are public; /me needs a token; /staff needs the manager role.
+// USED BY : routes/index.js (path /api/auth)
+// CALLS   : controllers/auth.controller.js, middleware/auth.js, middleware/validate.js
+// ----------------------------------------------------------------------
+
 const router = require('express').Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');

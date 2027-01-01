@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/validators/vehicles.schema.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : Joi rules for vehicle create and update bodies (regNumber, make, model, year, fuelType, customerId).
+// USED BY : routes/vehicles.routes.js
+// CALLS   : validators/common.js
+// ----------------------------------------------------------------------
+
 const { Joi, id, text, regNumber } = require('./common');
 
 const fields = {

@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/models/Vehicle.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : Vehicle: customer link, regNumber (unique, uppercase), make, model, year (1980+), fuelType.
+// USED BY : vehicles controller, job cards, models/index.js
+// ----------------------------------------------------------------------
+
 const { Schema, model } = require('mongoose');
 
 const vehicleSchema = new Schema(

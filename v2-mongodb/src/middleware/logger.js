@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/middleware/logger.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Writes one line per request to logs/requests.log and one line per error to logs/error.log.
+// USED BY : app.js (request logger), middleware/errorHandler.js (logError)
+// CALLS   : config/env.js
+// ----------------------------------------------------------------------
+
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const env = require('../config/env');

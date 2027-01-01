@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/jobCards.routes.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : URL -> login check -> role check -> Joi validate -> controller for /api/job-cards. Also mounts the parts-used lines and the tasks sub-routes.
+// USED BY : routes/index.js (path /api/job-cards)
+// CALLS   : controllers/jobCards.controller.js, controllers/partLines.controller.js, routes/tasks.routes.js
+// ----------------------------------------------------------------------
+
 const router = require('express').Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');

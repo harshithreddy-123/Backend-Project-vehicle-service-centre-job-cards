@@ -7,7 +7,7 @@ const ACTIVE = ['open', 'assigned', 'in_progress', 'completed'];
 // Embedded: tasks and part lines are small and only ever read with their job card
 const taskSchema = new Schema({
   description: { type: String, required: true, trim: true, maxlength: 200 },
-  labourCharge: { type: Number, required: true, min: 0 },
+  labourCharge: { type: Number, required: true, min: 0.01 },
   status: { type: String, enum: ['pending', 'done'], default: 'pending' },
   createdAt: { type: Date, default: Date.now },
 });
@@ -16,7 +16,7 @@ const partLineSchema = new Schema(
   {
     part: { type: Schema.Types.ObjectId, ref: 'Part', required: true },
     quantity: { type: Number, required: true, min: 1 },
-    unitPrice: { type: Number, required: true, min: 0 }, // price at the time of use
+    unitPrice: { type: Number, required: true, min: 0.01 }, // price at the time of use
   },
   { _id: false },
 );

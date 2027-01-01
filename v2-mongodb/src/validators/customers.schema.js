@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/validators/customers.schema.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : Joi rules for customer create and update bodies. Update needs at least one field.
+// USED BY : routes/customers.routes.js
+// CALLS   : validators/common.js
+// ----------------------------------------------------------------------
+
 const { Joi, text, email, phone } = require('./common');
 
 module.exports = {

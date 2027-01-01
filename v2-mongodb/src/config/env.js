@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/config/env.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Reads .env and exports PORT, JWT settings, DB path or URI, invoice folder and log folder. Stops if JWT_SECRET is missing.
+// CALLS   : .env
+// ----------------------------------------------------------------------
+
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '../..');

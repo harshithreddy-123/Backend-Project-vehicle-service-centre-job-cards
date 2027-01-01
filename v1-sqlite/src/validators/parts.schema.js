@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/validators/parts.schema.js
+// Part 4 - Gummadidala Hemanth Venkata Sai : parts and CSV import
+// WHAT : Joi rules for part create/update and the part list search query.
+// USED BY : routes/parts.routes.js
+// CALLS   : validators/common.js
+// ----------------------------------------------------------------------
+
 const { Joi, text, money } = require('./common');
 
 const stockQty = Joi.number().integer().min(0).max(100000);

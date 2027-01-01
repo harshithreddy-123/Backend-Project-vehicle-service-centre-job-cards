@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/models/User.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : Login account: name, email (unique), passwordHash, role (manager | mechanic | customer). passwordHash is never returned by default.
+// USED BY : auth controller, services/access.js, models/index.js
+// ----------------------------------------------------------------------
+
 const { Schema, model } = require('mongoose');
 
 const userSchema = new Schema(

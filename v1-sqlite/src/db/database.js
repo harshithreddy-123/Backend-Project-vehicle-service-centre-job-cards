@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/db/database.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Opens the SQLite file, applies schema.sql, queues writes (SQLite has one writer at a time) and gives transaction() to the controllers.
+// USED BY : server.js, controllers, scripts/seed.js
+// CALLS   : config/env.js, db/schema.sql, sqlite3, sqlite
+// ----------------------------------------------------------------------
+
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const sqlite3 = require('sqlite3');

@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/validators/jobCards.schema.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Joi rules for job card list query, create, update, status change, assign, part line add and part line params.
+// USED BY : routes/jobCards.routes.js
+// CALLS   : validators/common.js
+// ----------------------------------------------------------------------
+
 const { Joi, id, text, regNumber } = require('./common');
 
 // Full status chain from the project spec. "closed" exists only for the

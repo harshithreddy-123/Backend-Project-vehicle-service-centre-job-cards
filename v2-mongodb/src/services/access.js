@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/services/access.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Shared access rules: ownCustomerId, findJobCardFor (load a job card and check the user may see it), assertWorkable (tasks and parts change only in open, assigned, in_progress).
+// USED BY : controllers/jobCards.controller.js, controllers/tasks.controller.js, controllers/partLines.controller.js, controllers/invoices.controller.js
+// ----------------------------------------------------------------------
+
 const { Customer, JobCard } = require('../models');
 const ApiError = require('../utils/ApiError');
 

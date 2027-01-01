@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/vehicles.controller.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : Vehicle records: list (customer sees own), get, create (customer adds to own account), update, remove (blocked when the vehicle has job cards).
+// USED BY : routes/vehicles.routes.js
+// CALLS   : db/database.js, services/access.js, utils/respond.js
+// ----------------------------------------------------------------------
+
 const { Customer, Vehicle, JobCard } = require('../models');
 const ApiError = require('../utils/ApiError');
 const { ok, created, noContent } = require('../utils/respond');

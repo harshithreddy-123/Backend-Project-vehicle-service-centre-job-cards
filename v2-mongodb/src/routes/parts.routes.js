@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/parts.routes.js
+// Part 4 - Gummadidala Hemanth Venkata Sai : parts and CSV import
+// WHAT : URL rules for /api/parts: CRUD plus POST /parts/import (multipart file field "file" or raw text/csv body).
+// USED BY : routes/index.js (path /api/parts)
+// CALLS   : controllers/parts.controller.js, middleware/upload.js, middleware/auth.js, middleware/validate.js
+// ----------------------------------------------------------------------
+
 const router = require('express').Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');

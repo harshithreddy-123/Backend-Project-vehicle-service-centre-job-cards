@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/partLines.controller.js
+// Part 4 - Gummadidala Hemanth Venkata Sai : parts and CSV import
+// WHAT : Parts used on a job card: add (check and subtract stock in one transaction) and remove (give the stock back).
+// USED BY : routes/jobCards.routes.js
+// CALLS   : db/database.js, services/access.js, utils/respond.js
+// ----------------------------------------------------------------------
+
 // Parts used on a job card. Stock changes together with the line, in one transaction.
 const { transaction } = require('../db/database');
 const ApiError = require('../utils/ApiError');

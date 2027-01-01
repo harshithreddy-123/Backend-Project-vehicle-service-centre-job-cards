@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/jobCards.controller.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Job card API: list (search, filter, sort, page), get, create, update, assign, changeStatus (open -> assigned -> in_progress -> completed), close (makes the invoice), remove. All status rules live here.
+// USED BY : routes/jobCards.routes.js
+// CALLS   : db/database.js, services/access.js, controllers/invoices.controller.js, utils/*
+// ----------------------------------------------------------------------
+
 const { User, Vehicle, JobCard, Part, Invoice, Counter } = require('../models');
 const ApiError = require('../utils/ApiError');
 const { ok, created, noContent } = require('../utils/respond');

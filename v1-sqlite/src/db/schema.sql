@@ -1,3 +1,8 @@
+-- src/db/schema.sql  (Part 1 - Godsharapwad Harshith Reddy : server core and job cards)
+-- Defines the 8 SQLite tables: users, customers, vehicles, job_cards, tasks, parts, job_card_parts, invoices.
+-- Shows keys, CHECK rules and the one-active-job-card unique index.
+-- Used by db/database.js (run at server start).
+
 CREATE TABLE IF NOT EXISTS users (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   name          TEXT NOT NULL,
@@ -49,7 +54,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   job_card_id   INTEGER NOT NULL REFERENCES job_cards(id) ON DELETE CASCADE,
   description   TEXT NOT NULL,
-  labour_charge REAL NOT NULL CHECK (labour_charge >= 0),
+  labour_charge REAL NOT NULL CHECK (labour_charge > 0),
   status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -58,7 +63,7 @@ CREATE TABLE IF NOT EXISTS parts (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   part_code  TEXT NOT NULL UNIQUE,
   name       TEXT NOT NULL,
-  unit_price REAL NOT NULL CHECK (unit_price >= 0),
+  unit_price REAL NOT NULL CHECK (unit_price > 0),
   stock_qty  INTEGER NOT NULL DEFAULT 0 CHECK (stock_qty >= 0),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -68,7 +73,7 @@ CREATE TABLE IF NOT EXISTS job_card_parts (
   job_card_id INTEGER NOT NULL REFERENCES job_cards(id) ON DELETE CASCADE,
   part_id     INTEGER NOT NULL REFERENCES parts(id) ON DELETE RESTRICT,
   quantity    INTEGER NOT NULL CHECK (quantity > 0),
-  unit_price  REAL NOT NULL CHECK (unit_price >= 0),
+  unit_price  REAL NOT NULL CHECK (unit_price > 0),
   PRIMARY KEY (job_card_id, part_id)
 );
 

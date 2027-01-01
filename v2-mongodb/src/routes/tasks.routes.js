@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/tasks.routes.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : Task URLs, mounted at /api/job-cards/:id/tasks. mergeParams lets it read :id from the job card route.
+// USED BY : routes/jobCards.routes.js
+// CALLS   : controllers/tasks.controller.js, middleware/auth.js, middleware/validate.js
+// ----------------------------------------------------------------------
+
 // Mounted at /job-cards/:id/tasks. authenticate already ran in jobCards.routes.
 const router = require('express').Router({ mergeParams: true });
 const { authorize } = require('../middleware/auth');

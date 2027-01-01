@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/models/Invoice.js
+// Part 5 - Gunda Pardhiv Ganesh Chandra : invoices and invoice file
+// WHAT : Invoice: one per job card, invoice number, totals, file path, paymentStatus (unpaid | paid), issuedAt, paidAt.
+// USED BY : invoices controller, job cards, models/index.js
+// ----------------------------------------------------------------------
+
 const { Schema, model } = require('mongoose');
 
 const invoiceSchema = new Schema({

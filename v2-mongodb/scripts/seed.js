@@ -1,8 +1,41 @@
-// Creates the first service manager (self-registration only creates customers)
+// ----------------------------------------------------------------------
+// FILE : scripts/seed.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : Creates the first service manager from .env (SEED_MANAGER_*) and the two demo accounts shown on the sign-in page (mechanic Ravi, customer Vikram). The register API only makes customers.
+// USED BY : npm run seed
+// CALLS   : src/config/env.js, src/db/database.js, src/models/*, bcrypt
+// ----------------------------------------------------------------------
+
+// Creates the first service manager and the demo accounts (self-registration only creates customers)
 const bcrypt = require('bcrypt');
 require('../src/config/env');
 const { initDb, closeDb } = require('../src/db/database');
-const { User } = require('../src/models');
+const { User, Customer } = require('../src/models');
+
+// Keep these emails and passwords the same as the demo buttons in public/index.html
+const DEMO = [
+  { name: 'Ravi', email: 'ravi@workshop.local', password: 'Ravi@1234', role: 'mechanic' },
+  { name: 'Vikram', email: 'vikram@example.com', password: 'Vikram@123', role: 'customer', phone: '9876543210' },
+];
+
+async function addDemoAccounts() {
+  for (const demo of DEMO) {
+    const email = demo.email.toLowerCase();
+    let user = await User.findOne({ email });
+    if (user) {
+      console.log(`Demo ${demo.role} ${email} already exists`);
+    } else {
+      user = await User.create({
+        name: demo.name, email, role: demo.role, passwordHash: await bcrypt.hash(demo.password, 10),
+      });
+      console.log(`Demo ${demo.role} created: ${email}`);
+    }
+    // A customer login also needs a customer profile (the phone number is unique)
+    if (demo.role === 'customer' && !(await Customer.exists({ user: user._id }))) {
+      await Customer.create({ user: user._id, name: demo.name, phone: demo.phone, email });
+    }
+  }
+}
 
 async function seed() {
   const { SEED_MANAGER_NAME = 'Service Manager', SEED_MANAGER_EMAIL, SEED_MANAGER_PASSWORD } = process.env;
@@ -19,6 +52,7 @@ async function seed() {
     });
     console.log(`Manager created: ${email}`);
   }
+  await addDemoAccounts();
   await closeDb();
 }
 

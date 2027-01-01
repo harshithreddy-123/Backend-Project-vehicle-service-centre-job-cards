@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/auth.controller.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : Sign-in logic: register (new customer + login in one transaction), createStaff, login (bcrypt check + JWT), me (my profile), listStaff.
+// USED BY : routes/auth.routes.js
+// CALLS   : db/database.js, config/env.js, utils/respond.js, bcrypt, jsonwebtoken
+// ----------------------------------------------------------------------
+
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');

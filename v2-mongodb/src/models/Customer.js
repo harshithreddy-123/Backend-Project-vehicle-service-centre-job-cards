@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/models/Customer.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : Customer profile: optional link to a login user (empty for walk-ins), name, phone (unique), email, address.
+// USED BY : customers controller, auth controller, models/index.js
+// ----------------------------------------------------------------------
+
 const { Schema, model } = require('mongoose');
 
 const customerSchema = new Schema(

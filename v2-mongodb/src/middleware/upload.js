@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/middleware/upload.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Multer setup for the CSV import: accepts one CSV in the "file" field (max 5 MB) and saves it to a temp file.
+// USED BY : routes/parts.routes.js
+// CALLS   : utils/ApiError.js
+// ----------------------------------------------------------------------
+
 // Multer keeps the upload on disk, so the CSV service can read it as a stream.
 const os = require('node:os');
 const multer = require('multer');

@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/vehicles.routes.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : URL rules for /api/vehicles. Manager and customer can read and create; only the manager can update or delete.
+// USED BY : routes/index.js (path /api/vehicles)
+// CALLS   : controllers/vehicles.controller.js, middleware/auth.js, middleware/validate.js
+// ----------------------------------------------------------------------
+
 const router = require('express').Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');

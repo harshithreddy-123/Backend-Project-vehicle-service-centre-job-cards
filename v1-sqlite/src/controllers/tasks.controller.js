@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/tasks.controller.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : Tasks (labour lines) on a job card: list, get, create, update (description, charge, pending/done), remove. Only in open, assigned, in_progress.
+// USED BY : routes/tasks.routes.js
+// CALLS   : db/database.js, services/access.js, utils/respond.js
+// ----------------------------------------------------------------------
+
 const { getDb, transaction } = require('../db/database');
 const ApiError = require('../utils/ApiError');
 const { ok, created, noContent } = require('../utils/respond');

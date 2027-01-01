@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/invoices.controller.js
+// Part 5 - Gunda Pardhiv Ganesh Chandra : invoices and invoice file
+// WHAT : Invoices: list (customer sees own), get, create, createInvoiceForJobCard (the close step: totals, invoice row, text file, job card -> invoice_generated), update payment status, remove (void unpaid, re-open card), download.
+// USED BY : routes/invoices.routes.js, controllers/jobCards.controller.js (close)
+// CALLS   : db/database.js, services/access.js, services/invoiceFile.js, utils/respond.js
+// ----------------------------------------------------------------------
+
 const fs = require('node:fs/promises');
 const { pipeline } = require('node:stream/promises');
 const { Vehicle, JobCard, Invoice, Counter } = require('../models');

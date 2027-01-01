@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/app.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Builds the Express app: request log, JSON body, /api routes, web UI, 404 and error handler.
+// USED BY : server.js
+// CALLS   : routes/index.js, middleware/logger.js, middleware/errorHandler.js
+// ----------------------------------------------------------------------
+
 const path = require('node:path');
 const express = require('express');
 const routes = require('./routes');

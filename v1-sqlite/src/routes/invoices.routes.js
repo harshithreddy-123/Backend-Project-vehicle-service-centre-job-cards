@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/invoices.routes.js
+// Part 5 - Gunda Pardhiv Ganesh Chandra : invoices and invoice file
+// WHAT : URL rules for /api/invoices. Manager and own customer can read and download; manager can create, mark paid and void.
+// USED BY : routes/index.js (path /api/invoices)
+// CALLS   : controllers/invoices.controller.js, middleware/auth.js, middleware/validate.js
+// ----------------------------------------------------------------------
+
 const router = require('express').Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');

@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/customers.controller.js
+// Part 2 - Gandla Bala Abhishikth : sign-in, staff, customers, seed
+// WHAT : Customer records: list (with vehicle count), get (with vehicles), create walk-in, update, remove (also removes the login user).
+// USED BY : routes/customers.routes.js
+// CALLS   : db/database.js, utils/respond.js
+// ----------------------------------------------------------------------
+
 const { getDb, write, transaction } = require('../db/database');
 const ApiError = require('../utils/ApiError');
 const { ok, created, noContent } = require('../utils/respond');

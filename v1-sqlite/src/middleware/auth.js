@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/middleware/auth.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : authenticate: reads "Authorization: Bearer <token>", checks the JWT and sets req.user = { id, role }. authorize(...roles): 403 when the role is not allowed.
+// USED BY : every route file
+// CALLS   : config/env.js (JWT secret), utils/ApiError.js
+// ----------------------------------------------------------------------
+
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');

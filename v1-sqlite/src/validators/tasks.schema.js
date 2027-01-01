@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/validators/tasks.schema.js
+// Part 3 - Gorrela Vijayendra : vehicles and tasks
+// WHAT : Joi rules for task bodies, task params and the job card id param.
+// USED BY : routes/tasks.routes.js
+// CALLS   : validators/common.js
+// ----------------------------------------------------------------------
+
 const { Joi, id, text, money } = require('./common');
 
 module.exports = {

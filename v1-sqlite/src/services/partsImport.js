@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/services/partsImport.js
+// Part 4 - Gummadidala Hemanth Venkata Sai : parts and CSV import
+// WHAT : CSV stream import. Pass 1 counts rows (empty file = 400). Pass 2 streams rows through a validating Transform into a Writable that saves each part. Returns processed / inserted / updated / rejected / errors.
+// USED BY : controllers/parts.controller.js
+// CALLS   : validators/common.js, csv-parse, node:stream
+// ----------------------------------------------------------------------
+
 // Stream task: import the parts price list from a CSV upload.
 // The file is never loaded into memory as a whole:
 // readable stream -> CSV parser -> validating Transform -> writable that saves each row.

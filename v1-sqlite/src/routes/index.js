@@ -1,3 +1,10 @@
+// ----------------------------------------------------------------------
+// FILE : src/routes/index.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Joins all route groups under /api. One line per resource: path -> route file. Add new resources here.
+// USED BY : app.js
+// ----------------------------------------------------------------------
+
 const router = require('express').Router();
 
 router.use('/auth', require('./auth.routes'));

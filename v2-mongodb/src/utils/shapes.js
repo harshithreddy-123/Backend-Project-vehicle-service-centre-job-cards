@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/utils/shapes.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : Turns embedded task and part-line documents into the same JSON shape that v1 returns.
+// USED BY : controllers/jobCards.controller.js
+// CALLS   : utils/helpers.js
+// ----------------------------------------------------------------------
+
 // Turns documents into the same JSON that Phase 1 returned
 const { round2 } = require('./helpers');
 

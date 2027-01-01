@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/middleware/errorHandler.js
+// Part 1 - Godsharapwad Harshith Reddy : server core and job cards
+// WHAT : notFound (404) and errorHandler: every error becomes { success: false, error }. Turns JSON, upload, database and Joi errors into the right status code.
+// USED BY : app.js (last)
+// CALLS   : utils/ApiError.js, middleware/logger.js
+// ----------------------------------------------------------------------
+
 const ApiError = require('../utils/ApiError');
 const { logError } = require('./logger');
 

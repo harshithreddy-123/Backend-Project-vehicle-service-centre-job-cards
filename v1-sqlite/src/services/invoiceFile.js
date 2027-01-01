@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/services/invoiceFile.js
+// Part 5 - Gunda Pardhiv Ganesh Chandra : invoices and invoice file
+// WHAT : Invoice text file: computeTotals, invoice number (INV-2027-00001), job card number (JC1001), renderInvoice (64 columns), writeInvoiceFile, openInvoiceFile (404 if missing).
+// USED BY : controllers/invoices.controller.js
+// CALLS   : config/env.js, utils/helpers.js, node:fs/promises
+// ----------------------------------------------------------------------
+
 // File task: one text file per invoice, using the fs promises API.
 // The file name follows the job card: invoice_JC1001.txt
 const fs = require('node:fs/promises');

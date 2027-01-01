@@ -1,3 +1,11 @@
+// ----------------------------------------------------------------------
+// FILE : src/controllers/parts.controller.js
+// Part 4 - Gummadidala Hemanth Venkata Sai : parts and CSV import
+// WHAT : Parts records: list (search), get, create, update, remove (blocked when a job card uses it) and importCsv (new code = insert, known code = replace price and stock).
+// USED BY : routes/parts.routes.js
+// CALLS   : db/database.js, services/partsImport.js, utils/respond.js
+// ----------------------------------------------------------------------
+
 const { getDb, write, transaction } = require('../db/database');
 const ApiError = require('../utils/ApiError');
 const { ok, created, noContent } = require('../utils/respond');
