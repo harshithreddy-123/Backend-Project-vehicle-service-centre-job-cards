@@ -151,7 +151,11 @@ async function download(req, res) {
   if (!invoice.filePath) throw new ApiError(404, 'No file path is stored for this invoice');
   const handle = await files.openInvoiceFile(invoice.filePath);
   res.attachment(invoice.filePath.split(/[\\/]/).pop());
-  await pipeline(handle.createReadStream(), res);
+  try {
+    await pipeline(handle.createReadStream(), res);
+  } catch (err) {
+    throw new ApiError(500, 'Failed to read the invoice file');
+  }
 }
 
 module.exports = { list, get, create, createInvoiceForJobCard, update, remove, download };
