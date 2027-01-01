@@ -28,8 +28,23 @@ async function findInvoiceFor(user, id, db = getDb()) {
 }
 
 async function list(req, res) {
-  const rows = req.user.role === 'customer'
-    ? await getDb().all(`${SELECT} WHERE c.user_id = ? ORDER BY i.id DESC`, req.user.id)
+  const { status } = req.query;
+  if (status && !['unpaid', 'paid'].includes(status)) {
+    throw new ApiError(400, 'status must be unpaid or paid');
+  }
+  const conditions = [];
+  const params = [];
+  if (req.user.role === 'customer') {
+    conditions.push('c.user_id = ?');
+    params.push(req.user.id);
+  }
+  if (status) {
+    conditions.push('i.payment_status = ?');
+    params.push(status);
+  }
+  const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+  const rows = conditions.length
+    ? await getDb().all(`${SELECT}${where} ORDER BY i.id DESC`, params)
     : await getDb().all(`${SELECT} ORDER BY i.id DESC`);
   ok(res, rows.map(shape));
 }
