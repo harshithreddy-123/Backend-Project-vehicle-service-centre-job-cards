@@ -29,7 +29,7 @@ const MAX_REPORTED_ERRORS = 50;
 const rowSchema = Joi.object({
   part_code: text(30).uppercase().required(),
   name: text(100).required(),
-  unit_price: money.required(),
+  unit_price: money.required().greater(0),
   quantity: Joi.number().integer().min(0).max(100000).required(),
 });
 
