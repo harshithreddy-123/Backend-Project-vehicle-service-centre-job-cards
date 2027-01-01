@@ -34,11 +34,16 @@ async function findInvoiceFor(user, id) {
 }
 
 async function list(req, res) {
+  const { status } = req.query;
+  if (status && !['unpaid', 'paid'].includes(status)) {
+    throw new ApiError(400, 'status must be unpaid or paid');
+  }
   let filter = {};
   if (req.user.role === 'customer') {
     const vehicleIds = await Vehicle.find({ customer: await ownCustomerId(req.user.id) }).distinct('_id');
     filter = { jobCard: { $in: await JobCard.find({ vehicle: { $in: vehicleIds } }).distinct('_id') } };
   }
+  if (status) filter.paymentStatus = status;
   const invoices = await Invoice.find(filter).sort({ _id: -1 }).populate(POPULATE);
   ok(res, invoices.map(toInvoice));
 }
@@ -146,7 +151,11 @@ async function download(req, res) {
   if (!invoice.filePath) throw new ApiError(404, 'No file path is stored for this invoice');
   const handle = await files.openInvoiceFile(invoice.filePath);
   res.attachment(invoice.filePath.split(/[\\/]/).pop());
-  await pipeline(handle.createReadStream(), res);
+  try {
+    await pipeline(handle.createReadStream(), res);
+  } catch (err) {
+    throw new ApiError(500, 'Failed to read the invoice file');
+  }
 }
 
 module.exports = { list, get, create, createInvoiceForJobCard, update, remove, download };
